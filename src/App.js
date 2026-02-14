@@ -6,7 +6,6 @@
 //   Lock, Smartphone, TrendingUp, Users
 // } from 'lucide-react';
 
-
 import React, { useState } from 'react';
 import { 
   Calendar, Video, FileText, Shield, CreditCard, 
@@ -33,12 +32,13 @@ export default function NexusDashboard() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [role, setRole] = useState('Entrepreneur'); // Role-based UI toggle
   const [notifications, setNotifications] = useState(3);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-slate-50 flex font-sans text-slate-900">
       
-      {/* SIDEBAR */}
-      <aside className="w-64 bg-slate-900 text-white flex flex-col  md:flex">
+      {/* SIDEBAR (desktop) */}
+      <aside className="hidden md:flex w-64 bg-slate-900 text-white flex-col">
         <div className="p-8">
           <h1 className="text-2xl font-black tracking-tighter text-blue-400">NEXUS.</h1>
         </div>
@@ -68,13 +68,40 @@ export default function NexusDashboard() {
         </div>
       </aside>
 
+      {/* MOBILE SIDEBAR (drawer) */}
+      {sidebarOpen && (
+        <div className="fixed inset-0 z-50 md:hidden">
+          <div className="absolute inset-0 bg-black/40" onClick={() => setSidebarOpen(false)} />
+          <div className="absolute left-0 top-0 bottom-0 w-64 bg-slate-900 text-white p-6 overflow-y-auto">
+            <div className="flex items-center justify-between mb-6">
+              <h1 className="text-2xl font-black tracking-tighter text-blue-400">NEXUS.</h1>
+              <button onClick={() => setSidebarOpen(false)} className="text-slate-300">Close</button>
+            </div>
+            <nav className="space-y-2">
+              <NavItem icon={<TrendingUp size={20}/>} label="Dashboard" active={activeTab === 'dashboard'} onClick={() => { setActiveTab('dashboard'); setSidebarOpen(false); }} />
+              <NavItem icon={<Calendar size={20}/>} label="Schedule" active={activeTab === 'schedule'} onClick={() => { setActiveTab('schedule'); setSidebarOpen(false); }} />
+              <NavItem icon={<Video size={20}/>} label="Video Call" active={activeTab === 'video'} onClick={() => { setActiveTab('video'); setSidebarOpen(false); }} />
+              <NavItem icon={<FileText size={20}/>} label="Docs" active={activeTab === 'docs'} onClick={() => { setActiveTab('docs'); setSidebarOpen(false); }} />
+              <NavItem icon={<CreditCard size={20}/>} label="Payments" active={activeTab === 'payments'} onClick={() => { setActiveTab('payments'); setSidebarOpen(false); }} />
+              <NavItem icon={<Shield size={20}/>} label="Security" active={activeTab === 'security'} onClick={() => { setActiveTab('security'); setSidebarOpen(false); }} />
+            </nav>
+          </div>
+        </div>
+      )}
+
       {/* MAIN CONTENT */}
       <main className="flex-1 flex flex-col overflow-hidden">
         {/* Header */}
-        <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-8">
-          <div className="flex items-center gap-4 bg-slate-100 px-3 py-1.5 rounded-lg w-96">
-            <Search size={18} className="text-slate-400" />
-            <input type="text" placeholder="Search deals..." className="bg-transparent outline-none text-sm w-full" />
+        <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-4 sm:px-8">
+          <div className="flex items-center gap-3">
+            <button className="md:hidden p-2 rounded-md text-slate-600" onClick={() => setSidebarOpen(true)} aria-label="Open menu">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
+            </button>
+
+            <div className="flex items-center gap-4 bg-slate-100 px-3 py-1.5 rounded-lg w-full max-w-xs sm:max-w-md">
+              <Search size={18} className="text-slate-400" />
+              <input type="text" placeholder="Search deals..." className="bg-transparent outline-none text-sm w-full" />
+            </div>
           </div>
           <div className="flex items-center gap-4">
             <div className="relative">
@@ -88,7 +115,7 @@ export default function NexusDashboard() {
         </header>
 
         {/* Dynamic Section Rendering */}
-        <section className="p-8 overflow-y-auto">
+        <section className="p-4 sm:p-8 overflow-y-auto">
           {activeTab === 'dashboard' && <DashboardHome role={role} />}
           {activeTab === 'schedule' && <ScheduleSection />}
           {activeTab === 'video' && <VideoSection />}
@@ -184,7 +211,7 @@ function ScheduleSection() {
 function VideoSection() {
   const [inCall, setInCall] = useState(false);
   return (
-    <div className="h-[calc(100vh-12rem)] flex flex-col gap-4">
+    <div className="flex flex-col gap-4" style={{ minHeight: 'calc(100dvh - 12rem)' }}>
       <div className="flex-1 bg-slate-900 rounded-3xl relative overflow-hidden flex items-center justify-center">
         {inCall ? (
           <div className="w-full h-full relative">
@@ -352,3 +379,4 @@ function SecuritySection() {
     </div>
   );
 }
+
